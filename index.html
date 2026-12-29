@@ -1,0 +1,4660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSC Study Tracker — PCM + CS + English</title>
+  <!-- Google Font: Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- =========================================================
+       STYLES (Equivalent to style.css)
+       Pure CSS — Dark Blue Theme, Rounded Cards, Mobile Friendly
+       ========================================================= -->
+  <style>
+    :root {
+      --bg: #08162f;
+      --bg-elevated: #0c1d3d;
+      --card: #12264a;
+      --card-hover: #17305c;
+      --border: #23447a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text: #e8f1ff;
+      --text-muted: #93b0d9;
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.16);
+      --success-border: rgba(52, 211, 153, 0.5);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.16);
+      --danger-border: rgba(248, 113, 113, 0.5);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow: 0 10px 28px rgba(3, 10, 24, 0.45);
+      --transition: 0.2s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(
+          circle at 15% 10%,
+          rgba(56, 189, 248, 0.08),
+          transparent 40%
+        ),
+        radial-gradient(
+          circle at 85% 90%,
+          rgba(35, 68, 122, 0.35),
+          transparent 45%
+        );
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Top Navigation Bar ---------- */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 22, 47, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #08162f;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition),
+        transform var(--transition);
+      white-space: nowrap;
+      min-height: 40px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: #061326;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    /* ---------- Main Layout ---------- */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 18px 64px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ---------- Study Day Status Banner ---------- */
+    .study-day-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .study-day-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.85);
+      }
+    }
+
+    .study-day-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+
+    .study-day-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .current-clock {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Shared Card & Typography ---------- */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ---------- Exam Countdown + Progress Grid ---------- */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .exam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .exam-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .exam-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .exam-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .exam-date-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .countdown-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 6px 10px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .countdown-badge.urgent {
+      color: var(--warning);
+      background: var(--warning-bg);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .progress-pct {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(35, 68, 122, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .exam-date-editor {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(35, 68, 122, 0.65);
+    }
+
+    .exam-date-editor label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .date-input {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 0.8rem;
+      color: var(--text);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      color-scheme: dark;
+      transition: border-color var(--transition);
+    }
+
+    .date-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ---------- Score & 7-Day Chart Row ---------- */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .score-display {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 14px 0 4px;
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+    }
+
+    .score-ring-svg {
+      width: 104px;
+      height: 104px;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: var(--bg-elevated);
+      stroke-width: 10;
+    }
+
+    .score-ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s ease;
+    }
+
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .score-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .score-stat-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      padding: 6px 11px;
+      background: var(--bg-elevated);
+      border-radius: 9px;
+      border: 1px solid rgba(35, 68, 122, 0.55);
+    }
+
+    .score-stat-line strong {
+      font-weight: 700;
+    }
+
+    /* ---------- 7-Day Bar Chart ---------- */
+    .chart-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chart-avg-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 999px;
+      padding: 5px 12px;
+    }
+
+    .chart-stage {
+      position: relative;
+      height: 185px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 26px 8px 28px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(35, 68, 122, 0.65);
+      border-radius: 14px;
+    }
+
+    .chart-gridline {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      border-top: 1px dashed rgba(35, 68, 122, 0.65);
+      pointer-events: none;
+    }
+
+    .chart-gridline span {
+      position: absolute;
+      right: 2px;
+      top: -16px;
+      font-size: 0.66rem;
+      color: rgba(147, 176, 217, 0.65);
+    }
+
+    .chart-col {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 2;
+      min-width: 0;
+    }
+
+    .chart-bar-area {
+      width: 100%;
+      max-width: 44px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .chart-val {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+      white-space: nowrap;
+    }
+
+    .chart-val.empty {
+      color: rgba(147, 176, 217, 0.5);
+      font-weight: 500;
+    }
+
+    .chart-bar {
+      width: 100%;
+      border-radius: 8px 8px 4px 4px;
+      min-height: 5px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.8), #0284c7);
+      transition: height 0.4s ease, filter 0.2s ease;
+      cursor: pointer;
+    }
+
+    .chart-bar:hover {
+      filter: brightness(1.15);
+    }
+
+    .chart-bar.is-today {
+      background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .chart-bar.no-log {
+      background: rgba(35, 68, 122, 0.45);
+      border: 1px dashed rgba(147, 176, 217, 0.35);
+      min-height: 8px;
+    }
+
+    .chart-label {
+      position: absolute;
+      bottom: -23px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .chart-label.is-today {
+      color: var(--accent);
+    }
+
+    /* ---------- Today's Timetable List ---------- */
+    .timetable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tt-row {
+      display: grid;
+      grid-template-columns: 145px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .tt-row.is-current {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .tt-row.status-yes {
+      border-color: var(--success-border);
+    }
+
+    .tt-row.status-no {
+      border-color: var(--danger-border);
+    }
+
+    .tt-time-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tt-time {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-duration {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .tt-info {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tt-label {
+      font-size: 0.98rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-study {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-break {
+      color: var(--text-muted);
+      background: rgba(147, 176, 217, 0.12);
+      border: 1px solid rgba(147, 176, 217, 0.25);
+    }
+
+    .badge-now {
+      color: #061326;
+      background: var(--accent);
+    }
+
+    .tt-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .followed-caption {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .yn-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      min-width: 58px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .yn-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .yn-btn.yes-active {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.22);
+    }
+
+    .yn-btn.no-active {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.22);
+    }
+
+    /* ---------- Buttons & Inputs ---------- */
+    .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      min-height: 42px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all var(--transition);
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #061326;
+      border-color: var(--accent);
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      background: #67d0fb;
+      border-color: #67d0fb;
+      color: #061326;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.4);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .input {
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      min-height: 40px;
+      color-scheme: dark;
+      transition: border-color var(--transition);
+      width: 100%;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ---------- Edit Timetable Page ---------- */
+    .info-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .info-banner strong {
+      color: var(--accent);
+    }
+
+    .unsaved-badge {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--warning);
+      background: var(--warning-bg);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .unsaved-badge.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .editor-toolbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .edit-block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .edit-row {
+      display: grid;
+      grid-template-columns: 120px 120px minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .study-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      min-height: 40px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      margin-top: 18px;
+    }
+
+    .study-toggle input {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .edit-row-del {
+      margin-top: 18px;
+    }
+
+    .add-block-box {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .add-block-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+
+    .add-block-grid {
+      display: grid;
+      grid-template-columns: 125px 125px minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.82rem;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 10px;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* ---------- Chapter Tracker Page ---------- */
+    .tracker-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .exam-filter-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .filter-tab {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-height: 38px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .filter-tab:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .filter-tab.active {
+      background: var(--accent);
+      color: #061326;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .exam-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .exam-section-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exam-section-meta {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .exam-section-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .exam-section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .exam-pct-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+
+    .exam-section-progress {
+      max-width: 420px;
+    }
+
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .subject-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    .subject-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(18, 38, 74, 0.55);
+      border-bottom: 1px solid rgba(35, 68, 122, 0.65);
+    }
+
+    .subject-card.collapsed .subject-header {
+      border-bottom: none;
+    }
+
+    .subject-toggle-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .subject-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.78rem;
+      transition: transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .subject-card.collapsed .subject-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .subject-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .subject-prog-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 140px;
+    }
+
+    .subject-prog-bar {
+      width: 82px;
+      height: 7px;
+      background: var(--bg);
+      border: 1px solid rgba(35, 68, 122, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .subject-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .subject-prog-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .icon-btn.danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .subject-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subject-card.collapsed .subject-body {
+      display: none;
+    }
+
+    .inline-add-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-add-row .input {
+      min-height: 38px;
+      padding: 7px 11px;
+      font-size: 0.86rem;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chapter-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chapter-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .chapter-pct {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .chapter-pct.complete {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .chapter-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chapter-prog-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .chapter-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .chapter-prog-fill.complete {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .checklist-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(35, 68, 122, 0.7);
+      border-radius: 10px;
+      padding: 8px 11px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .check-row.done {
+      border-color: rgba(52, 211, 153, 0.42);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-row.done .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-text {
+      word-break: break-word;
+    }
+
+    .check-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .mini-add-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 4px;
+    }
+
+    .mini-add-item .input {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .empty-state-box {
+      text-align: center;
+      padding: 20px 14px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    /* ---------- Modal Form Fields ---------- */
+    .modal-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modal-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .radio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .radio-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .radio-card input {
+      accent-color: var(--accent);
+    }
+
+    /* ---------- Custom Confirmation Modal (No alert/confirm) ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 22, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ---------- Toast Notification ---------- */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 120;
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- Navbar Utility & Backup Modal Styles ---------- */
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .backup-nav-btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      padding: 9px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .backup-nav-btn:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .tracker-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-card.modal-wide {
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head-row .modal-title {
+      margin-bottom: 0;
+    }
+
+    .backup-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .backup-stat-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+
+    .backup-stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .backup-stat-lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .backup-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .backup-panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .backup-panel-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .backup-btn-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+      margin-bottom: 10px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .dropzone-main {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dropzone-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .backup-preview-box {
+      display: none;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .backup-preview-box.visible {
+      display: block;
+    }
+
+    .backup-preview-box strong {
+      color: var(--success);
+    }
+
+    .json-paste-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .json-paste-wrap.visible {
+      display: block;
+    }
+
+    .json-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .json-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ---------- Responsive Breakpoints ---------- */
+    @media (max-width: 920px) {
+      .exam-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .edit-row,
+      .add-block-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .edit-row .field-label-name,
+      .add-block-grid .field-label-name {
+        grid-column: 1 / -1;
+      }
+
+      .study-toggle,
+      .edit-row-del {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-btn {
+        flex: 1;
+        padding: 9px 8px;
+        font-size: 0.8rem;
+        text-align: center;
+      }
+
+      .nav-controls {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .backup-nav-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .backup-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 16px 12px 54px;
+      }
+
+      .tt-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .tt-actions {
+        justify-content: flex-end;
+        padding-top: 8px;
+        border-top: 1px solid rgba(35, 68, 122, 0.5);
+      }
+
+      .followed-caption {
+        margin-right: auto;
+      }
+
+      .chart-stage {
+        gap: 6px;
+        padding: 24px 6px 26px;
+      }
+
+      .chart-label {
+        font-size: 0.64rem;
+      }
+
+      .exam-section {
+        padding: 15px 13px;
+      }
+
+      .subject-header {
+        padding: 12px;
+      }
+
+      .subject-body {
+        padding: 12px;
+      }
+
+      .inline-add-row,
+      .mini-add-item {
+        flex-wrap: wrap;
+      }
+
+      .inline-add-row .btn,
+      .mini-add-item .btn {
+        width: 100%;
+      }
+
+      .radio-row {
+        grid-template-columns: 1fr;
+      }
+
+      .toast {
+        left: 18px;
+        right: 18px;
+        bottom: 16px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= TOP NAVIGATION ================= -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">HSC</div>
+        <div class="brand-text">
+          <h1>HSC Study Tracker</h1>
+          <span>PCM + CS + English</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="nav-links" aria-label="Main navigation">
+          <button class="nav-btn active" data-page="home" type="button">Home</button>
+          <button class="nav-btn" data-page="chapters" type="button">Chapter Tracker</button>
+          <button class="nav-btn" data-page="timetable" type="button">Edit Timetable</button>
+        </nav>
+
+        <button id="open-backup-btn" class="backup-nav-btn" type="button" title="Export or Import JSON Backup">
+          Backup JSON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================= PAGE 1: HOME ================= -->
+    <section id="page-home" class="page active" aria-label="Home Dashboard">
+      <!-- Active Study Day Bar (5 PM – 5 AM Rule) -->
+      <div class="study-day-bar">
+        <div class="study-day-left">
+          <span class="live-pill">
+            <span class="live-dot"></span>
+            Active Study Day
+          </span>
+          <div>
+            <div id="study-day-label" class="study-day-title">Loading study day...</div>
+            <div class="study-day-sub">
+              Study day runs 5:00 PM → 5:00 AM (ticks after midnight count for the previous date)
+            </div>
+          </div>
+        </div>
+        <div id="live-clock" class="current-clock">--:--</div>
+      </div>
+
+      <!-- Exam Progress % & Editable Countdown Cards -->
+      <div id="exam-cards-grid" class="exam-grid"></div>
+
+      <!-- Today's Score + 7-Day Consistency Chart -->
+      <div class="analytics-grid">
+        <!-- Today's Score Card -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom: 6px;">
+            <div>
+              <h2 class="section-title">Today's Score</h2>
+              <p class="section-subtitle" id="score-date-sub">Study blocks completed</p>
+            </div>
+          </div>
+
+          <div class="score-display">
+            <div class="score-ring-wrap">
+              <svg class="score-ring-svg" viewBox="0 0 104 104" aria-hidden="true">
+                <circle class="score-ring-bg" cx="52" cy="52" r="42"></circle>
+                <circle
+                  id="score-ring-fg"
+                  class="score-ring-fg"
+                  cx="52"
+                  cy="52"
+                  r="42"
+                  stroke-dasharray="263.89"
+                  stroke-dashoffset="263.89"
+                ></circle>
+              </svg>
+              <div id="score-pct-text" class="score-ring-text">0%</div>
+            </div>
+
+            <div class="score-stats">
+              <div class="score-stat-line">
+                <span style="color: var(--success);">Followed</span>
+                <strong id="stat-yes">0</strong>
+              </div>
+              <div class="score-stat-line">
+                <span style="color: var(--danger);">Missed</span>
+                <strong id="stat-no">0</strong>
+              </div>
+              <div class="score-stat-line">
+                <span style="color: var(--text-muted);">Pending</span>
+                <strong id="stat-pending">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Chart Card -->
+        <div class="card">
+          <div class="chart-card-head">
+            <div>
+              <h2 class="section-title">Last 7 Study Days</h2>
+              <p class="section-subtitle">Daily study block score (tap/hover a bar for details)</p>
+            </div>
+            <div id="chart-avg-pill" class="chart-avg-pill">7-Day Avg: 0%</div>
+          </div>
+
+          <div id="seven-day-chart" class="chart-stage" aria-label="7-day study score bar chart"></div>
+        </div>
+      </div>
+
+      <!-- Today's Timetable Card -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Today's Timetable</h2>
+            <p class="section-subtitle" id="today-timetable-sub">
+              Mark Yes or No for each block as you complete your 5 PM – 5 AM schedule
+            </p>
+          </div>
+          <button id="go-edit-tt-btn" class="btn btn-sm" type="button">Edit Schedule</button>
+        </div>
+
+        <div id="today-timetable-list" class="timetable-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2: CHAPTER TRACKER ================= -->
+    <section id="page-chapters" class="page" aria-label="Chapter Tracker">
+      <div class="tracker-topbar">
+        <div>
+          <h2 class="section-title" style="font-size: 1.25rem;">Chapter Tracker</h2>
+          <p class="section-subtitle">
+            Add, rename, or delete subjects, chapters, and checklist items. Progress updates Home automatically.
+          </p>
+        </div>
+
+        <div class="tracker-controls">
+          <div id="exam-filter-tabs" class="exam-filter-tabs" role="tablist" aria-label="Filter exams">
+            <button class="filter-tab active" type="button" data-exam-filter="all">All Exams</button>
+            <button class="filter-tab" type="button" data-exam-filter="hsc">HSC Boards</button>
+            <button class="filter-tab" type="button" data-exam-filter="mhtcet">MHT-CET</button>
+            <button class="filter-tab" type="button" data-exam-filter="nsat">Coding NSAT</button>
+          </div>
+          <button id="toggle-all-subjects-btn" class="btn btn-sm" type="button">Expand All</button>
+        </div>
+      </div>
+
+      <div id="chapter-tracker-root"></div>
+    </section>
+
+    <!-- ================= PAGE 3: EDIT TIMETABLE ================= -->
+    <section id="page-timetable" class="page" aria-label="Edit Timetable">
+      <div class="info-banner">
+        <div>
+          <strong>Past days are protected:</strong> Editing and saving your timetable updates
+          <strong>today and future study days</strong> only. Every previous day's saved timetable
+          and score stays permanently unchanged.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="editor-toolbar">
+          <div>
+            <h2 class="section-title">Edit Master Timetable</h2>
+            <p class="section-subtitle">
+              Add, edit, or delete time blocks. Click <strong>Save Timetable</strong> when done.
+            </p>
+          </div>
+
+          <div class="editor-toolbar-actions">
+            <span id="unsaved-badge" class="unsaved-badge">Unsaved changes</span>
+            <button id="sort-blocks-btn" class="btn btn-sm" type="button">Sort (5 PM → 5 PM)</button>
+            <button id="reset-default-btn" class="btn btn-sm btn-danger" type="button">
+              Reset Default
+            </button>
+            <button id="save-timetable-btn" class="btn btn-primary" type="button">
+              Save Timetable
+            </button>
+          </div>
+        </div>
+
+        <!-- Add New Block Form -->
+        <div class="add-block-box">
+          <div class="add-block-title">+ Add New Time Block</div>
+          <div class="add-block-grid">
+            <div class="field-group">
+              <label class="field-label" for="new-start">Start Time</label>
+              <input id="new-start" class="input" type="time" value="16:00" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-end">End Time</label>
+              <input id="new-end" class="input" type="time" value="17:00" />
+            </div>
+            <div class="field-group field-label-name">
+              <label class="field-label" for="new-label">Block Name</label>
+              <input
+                id="new-label"
+                class="input"
+                type="text"
+                placeholder="e.g. Physics Revision"
+                maxlength="60"
+              />
+            </div>
+            <label class="study-toggle" style="margin-top: 0;">
+              <input id="new-is-study" type="checkbox" checked />
+              Study
+            </label>
+            <button id="add-block-btn" class="btn btn-primary" type="button">
+              + Add
+            </button>
+          </div>
+          <div id="add-error-msg" class="error-msg"></div>
+        </div>
+
+        <!-- Editable List of Timetable Blocks -->
+        <div id="edit-block-list" class="edit-block-list"></div>
+        <div id="save-error-msg" class="error-msg"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+      <p id="modal-body" class="modal-body">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" class="btn btn-sm" type="button">Cancel</button>
+        <button id="modal-confirm-btn" class="btn btn-sm btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Prompt Modal (Add Subject / Rename) -->
+  <div id="prompt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="prompt-modal-title">
+    <div class="modal-card">
+      <h3 id="prompt-modal-title" class="modal-title">Edit Item</h3>
+      <div class="modal-form-stack">
+        <div class="field-group">
+          <label id="prompt-label" class="field-label" for="prompt-input">Name</label>
+          <input id="prompt-input" class="input" type="text" maxlength="80" />
+        </div>
+
+        <div id="prompt-subject-options" style="display: none;">
+          <div class="field-group" style="margin-bottom: 10px;">
+            <span class="field-label">Subject Format</span>
+            <div class="radio-row">
+              <label class="radio-card">
+                <input type="radio" name="subj-mode" value="chapters" checked />
+                Chapters + Tasks
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="subj-mode" value="simple" />
+                Simple Checklist
+              </label>
+            </div>
+          </div>
+
+          <div id="prompt-tasks-wrap" class="field-group">
+            <label class="field-label" for="prompt-tasks-input">Default Checklist per Chapter</label>
+            <input
+              id="prompt-tasks-input"
+              class="input"
+              type="text"
+              placeholder="e.g. Theory, Numericals, PYQ"
+            />
+            <span class="modal-hint">Separate default checklist items with commas.</span>
+          </div>
+        </div>
+
+        <div id="prompt-error-msg" class="error-msg" style="margin-top: 0;"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="prompt-cancel-btn" class="btn btn-sm" type="button">Cancel</button>
+        <button id="prompt-save-btn" class="btn btn-sm btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup & Restore JSON Modal (Step 3) -->
+  <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head-row">
+        <h3 id="backup-modal-title" class="modal-title">Backup &amp; Restore (JSON)</h3>
+        <button id="backup-close-btn" class="icon-btn" type="button">Close</button>
+      </div>
+
+      <div class="backup-stats-grid">
+        <div class="backup-stat-box">
+          <div id="bk-stat-days" class="backup-stat-val">0</div>
+          <div class="backup-stat-lbl">Study Days Logged</div>
+        </div>
+        <div class="backup-stat-box">
+          <div id="bk-stat-chapters" class="backup-stat-val">0</div>
+          <div class="backup-stat-lbl">Chapters / Topics</div>
+        </div>
+        <div class="backup-stat-box">
+          <div id="bk-stat-done" class="backup-stat-val">0%</div>
+          <div class="backup-stat-lbl">Overall Checklist</div>
+        </div>
+      </div>
+
+      <!-- Export Panel -->
+      <div class="backup-panel">
+        <div class="backup-panel-title">Export Backup</div>
+        <p class="backup-panel-desc">
+          Download all exam dates, chapters, checklist progress, timetable blocks, and past study day logs as a JSON file.
+        </p>
+        <div class="backup-btn-row">
+          <button id="export-json-btn" class="btn btn-primary btn-sm" type="button">
+            Download Backup (.json)
+          </button>
+          <button id="copy-json-btn" class="btn btn-sm" type="button">
+            Copy JSON Text
+          </button>
+        </div>
+      </div>
+
+      <!-- Import Panel -->
+      <div class="backup-panel" style="margin-bottom: 0;">
+        <div class="backup-panel-title">Import Backup</div>
+        <p class="backup-panel-desc">
+          Restore from a previously exported <code>.json</code> backup file. Current data will only be replaced after you confirm.
+        </p>
+
+        <input id="import-file-input" type="file" accept=".json,application/json" style="display: none;" />
+        <div id="import-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose a JSON backup file">
+          <div class="dropzone-main">Click or drag &amp; drop your backup .json file here</div>
+          <div class="dropzone-sub">Validated before restoring — safe against broken files</div>
+        </div>
+
+        <div class="backup-btn-row">
+          <button id="toggle-paste-json-btn" class="icon-btn" type="button">
+            Or paste JSON text
+          </button>
+        </div>
+
+        <div id="json-paste-wrap" class="json-paste-wrap">
+          <textarea
+            id="json-paste-input"
+            class="json-textarea"
+            placeholder='Paste exported JSON backup starting with {"version": ...}'
+          ></textarea>
+          <button id="validate-paste-btn" class="btn btn-sm" type="button">Validate Pasted JSON</button>
+        </div>
+
+        <div id="import-error-msg" class="error-msg"></div>
+        <div id="import-preview-box" class="backup-preview-box"></div>
+
+        <div id="import-confirm-row" class="modal-actions" style="margin-top: 12px; display: none;">
+          <button id="cancel-import-btn" class="btn btn-sm" type="button">Clear</button>
+          <button id="apply-import-btn" class="btn btn-sm btn-primary" type="button">
+            Restore This Backup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT (Equivalent to script.js)
+       Pure Vanilla JS — LocalStorage, 5 PM–5 AM Study Day Logic
+       ========================================================= -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         CONSTANTS & DEFAULT DATA
+         --------------------------------------------------------- */
+      const STORAGE_KEY = "hsc_study_tracker_v1";
+      const DAY_START_HOUR = 17; // 5:00 PM starts a new study day
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 42;
+
+      const DEFAULT_TIMETABLE = [
+        { id: "blk_physics", start: "17:00", end: "19:15", label: "Physics", isStudy: true },
+        { id: "blk_break1", start: "19:15", end: "19:30", label: "Break", isStudy: false },
+        { id: "blk_chemistry", start: "19:30", end: "21:30", label: "Chemistry", isStudy: true },
+        { id: "blk_dinner", start: "21:30", end: "22:15", label: "Dinner", isStudy: false },
+        { id: "blk_english", start: "22:15", end: "23:00", label: "English", isStudy: true },
+        { id: "blk_break2", start: "23:00", end: "23:15", label: "Break", isStudy: false },
+        { id: "blk_maths", start: "23:15", end: "01:45", label: "Maths", isStudy: true },
+        { id: "blk_break3", start: "01:45", end: "02:15", label: "Break", isStudy: false },
+        { id: "blk_cs", start: "02:15", end: "04:00", label: "Computer Science", isStudy: true },
+        { id: "blk_break4", start: "04:00", end: "04:15", label: "Break", isStudy: false },
+        { id: "blk_recall", start: "04:15", end: "05:00", label: "Active Recall", isStudy: true },
+        { id: "blk_sleep", start: "05:30", end: "13:30", label: "Sleep", isStudy: false }
+      ];
+
+      /**
+       * Helper to build chapter objects with fresh IDs and default checklist tasks.
+       */
+      function buildChapters(prefix, chapterNames, defaultTasks) {
+        return chapterNames.map((name, idx) => ({
+          id: prefix + "_ch_" + (idx + 1),
+          name,
+          done: false,
+          items: defaultTasks.map((label, tIdx) => ({
+            id: prefix + "_ch_" + (idx + 1) + "_t_" + (tIdx + 1),
+            label,
+            done: false
+          }))
+        }));
+      }
+
+      /**
+       * Official Maharashtra HSC Class 12, MHT-CET (Std 11 + 12), and Coding NSAT (3 sections) syllabus.
+       */
+      function createDefaultExams() {
+        const hscTasks = ["Theory", "Derivation/Theorem", "Numericals"];
+        const cetTasks = ["MHT-CET Questionnaire", "MHT-CET PYQ"];
+
+        const hscPhysicsChapters = [
+          "Rotational Dynamics",
+          "Mechanical Properties of Fluids",
+          "Kinetic Theory of Gases and Radiation",
+          "Thermodynamics",
+          "Oscillations",
+          "Superposition of Waves",
+          "Wave Optics",
+          "Electrostatics",
+          "Current Electricity",
+          "Magnetic Fields due to Electric Current",
+          "Magnetic Materials",
+          "Electromagnetic Induction",
+          "AC Circuits",
+          "Dual Nature of Radiation and Matter",
+          "Structure of Atoms and Nuclei",
+          "Semiconductor Devices"
+        ];
+
+        const hscChemistryChapters = [
+          "Solid State",
+          "Solutions",
+          "Ionic Equilibria",
+          "Chemical Thermodynamics",
+          "Electrochemistry",
+          "Chemical Kinetics",
+          "Elements of Groups 16, 17 and 18",
+          "Transition and Inner Transition Elements",
+          "Coordination Compounds",
+          "Halogen Derivatives",
+          "Alcohols, Phenols and Ethers",
+          "Aldehydes, Ketones and Carboxylic Acids",
+          "Amines",
+          "Biomolecules",
+          "Introduction to Polymer Chemistry",
+          "Green Chemistry and Nanochemistry"
+        ];
+
+        const hscMathsChapters = [
+          "Mathematical Logic",
+          "Matrices",
+          "Trigonometric Functions",
+          "Pair of Straight Lines",
+          "Vectors",
+          "Line and Plane",
+          "Linear Programming",
+          "Differentiation",
+          "Applications of Derivatives",
+          "Indefinite Integration",
+          "Definite Integration",
+          "Application of Definite Integration",
+          "Differential Equations",
+          "Probability Distributions",
+          "Binomial Distribution"
+        ];
+
+        const hscCSChapters = [
+          "Operating System (CS-1)",
+          "Data Structures (CS-1)",
+          "C++ Programming (CS-1)",
+          "HTML (CS-1)",
+          "Introduction to Microprocessor & Organization of 8085 (CS-2)",
+          "Instruction Set and Programming of 8085 (CS-2)",
+          "Introduction to Intel X-86 Family (CS-2)",
+          "Introduction to Microcontroller (CS-2)",
+          "Networking Technology (CS-2)"
+        ];
+
+        const cet11Physics = [
+          "[11th] Motion in a Plane",
+          "[11th] Laws of Motion",
+          "[11th] Gravitation",
+          "[11th] Thermal Properties of Matter",
+          "[11th] Sound",
+          "[11th] Optics",
+          "[11th] Electrostatics",
+          "[11th] Semiconductors"
+        ];
+
+        const cet11Chemistry = [
+          "[11th] Some Basic Concepts of Chemistry",
+          "[11th] Structure of Atom",
+          "[11th] Chemical Bonding",
+          "[11th] Redox Reactions",
+          "[11th] Elements of Groups 1 and 2",
+          "[11th] States of Matter (Gaseous & Liquid)",
+          "[11th] Adsorption and Colloids",
+          "[11th] Basic Principles of Organic Chemistry",
+          "[11th] Hydrocarbons",
+          "[11th] Chemistry in Everyday Life"
+        ];
+
+        const cet11Maths = [
+          "[11th] Trigonometry - II",
+          "[11th] Straight Line",
+          "[11th] Circle",
+          "[11th] Probability",
+          "[11th] Complex Numbers",
+          "[11th] Permutations and Combinations",
+          "[11th] Functions",
+          "[11th] Limits",
+          "[11th] Continuity",
+          "[11th] Conic Sections"
+        ];
+
+        const nsatLearnabilityTasks = ["Concept", "Practice", "Mock Questions"];
+        const nsatPseudoTasks = ["Concept", "Dry Run", "Practice"];
+        const nsatCodingTasks = ["Concept", "Practice", "Timed Problems"];
+
+        return {
+          hsc: {
+            id: "hsc",
+            name: "HSC Boards",
+            targetDate: "2027-02-20",
+            subjects: [
+              {
+                id: "hsc_phy",
+                name: "Physics",
+                defaultTasks: hscTasks.slice(),
+                chapters: buildChapters("hsc_phy", hscPhysicsChapters, hscTasks)
+              },
+              {
+                id: "hsc_chem",
+                name: "Chemistry",
+                defaultTasks: hscTasks.slice(),
+                chapters: buildChapters("hsc_chem", hscChemistryChapters, hscTasks)
+              },
+              {
+                id: "hsc_math",
+                name: "Maths",
+                defaultTasks: hscTasks.slice(),
+                chapters: buildChapters("hsc_math", hscMathsChapters, hscTasks)
+              },
+              {
+                id: "hsc_cs",
+                name: "Computer Science",
+                defaultTasks: hscTasks.slice(),
+                chapters: buildChapters("hsc_cs", hscCSChapters, hscTasks)
+              },
+              {
+                id: "hsc_eng",
+                name: "English",
+                isSimpleChecklist: true,
+                defaultTasks: [],
+                chapters: [
+                  { id: "eng_ws", name: "Writing Skills", done: false, items: [] },
+                  { id: "eng_nov", name: "Novel", done: false, items: [] },
+                  { id: "eng_poem", name: "Poem", done: false, items: [] }
+                ]
+              }
+            ]
+          },
+          mhtcet: {
+            id: "mhtcet",
+            name: "MHT-CET",
+            targetDate: "2027-04-20",
+            subjects: [
+              {
+                id: "cet_phy",
+                name: "Physics",
+                defaultTasks: cetTasks.slice(),
+                chapters: buildChapters(
+                  "cet_phy",
+                  cet11Physics.concat(hscPhysicsChapters),
+                  cetTasks
+                )
+              },
+              {
+                id: "cet_chem",
+                name: "Chemistry",
+                defaultTasks: cetTasks.slice(),
+                chapters: buildChapters(
+                  "cet_chem",
+                  cet11Chemistry.concat(hscChemistryChapters),
+                  cetTasks
+                )
+              },
+              {
+                id: "cet_math",
+                name: "Maths",
+                defaultTasks: cetTasks.slice(),
+                chapters: buildChapters(
+                  "cet_math",
+                  cet11Maths.concat(hscMathsChapters),
+                  cetTasks
+                )
+              }
+            ]
+          },
+          nsat: {
+            id: "nsat",
+            name: "Coding NSAT",
+            targetDate: "2027-05-15",
+            subjects: [
+              {
+                id: "nsat_learn",
+                name: "Learnability",
+                defaultTasks: nsatLearnabilityTasks.slice(),
+                chapters: buildChapters(
+                  "nsat_learn",
+                  [
+                    "Analytical Reasoning",
+                    "Logical Puzzles & Pattern Recognition",
+                    "Basic Arithmetic & Percentages",
+                    "Basic Algebra & Equations",
+                    "Quantitative Analysis & Data Interpretation"
+                  ],
+                  nsatLearnabilityTasks
+                )
+              },
+              {
+                id: "nsat_pseudo",
+                name: "Pseudocoding",
+                defaultTasks: nsatPseudoTasks.slice(),
+                chapters: buildChapters(
+                  "nsat_pseudo",
+                  [
+                    "Variables & Conditionals Tracing",
+                    "Loops & Iteration Output Prediction",
+                    "Functions & Recursion Tracing",
+                    "Code Comprehension & Debugging",
+                    "Algorithm Tracing"
+                  ],
+                  nsatPseudoTasks
+                )
+              },
+              {
+                id: "nsat_code",
+                name: "Coding Section",
+                defaultTasks: nsatCodingTasks.slice(),
+                chapters: buildChapters(
+                  "nsat_code",
+                  [
+                    "Basic Functions Building",
+                    "Loops & Pattern Implementation",
+                    "Arrays & Strings",
+                    "Searching & Sorting Basics",
+                    "Algorithmic Problem Solving"
+                  ],
+                  nsatCodingTasks
+                )
+              }
+            ]
+          }
+        };
+      }
+
+      /* ---------------------------------------------------------
+         APPLICATION STATE
+         --------------------------------------------------------- */
+      let state = null;
+      let activeStudyDayKey = "";
+      let draftTimetable = [];
+      let hasUnsavedDraft = false;
+      let toastTimer = null;
+      let modalConfirmCallback = null;
+      let promptSubmitCallback = null;
+      let activeExamFilter = "all";
+      const collapsedSubjects = new Set();
+      let pendingImportState = null;
+
+      /* ---------------------------------------------------------
+         UTILITY & 5 PM – 5 AM STUDY DAY HELPERS
+         --------------------------------------------------------- */
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function generateId(prefix) {
+        return (
+          (prefix || "id") +
+          "_" +
+          Date.now().toString(36) +
+          "_" +
+          Math.random().toString(36).slice(2, 7)
+        );
+      }
+
+      function escapeHTML(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function escapeAttrValue(str) {
+        return String(str == null ? "" : str).replace(/["\\]/g, "\\$&");
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatDateKey(dateObj) {
+        return (
+          dateObj.getFullYear() +
+          "-" +
+          pad2(dateObj.getMonth() + 1) +
+          "-" +
+          pad2(dateObj.getDate())
+        );
+      }
+
+      /**
+       * Study day runs from 5:00 PM (17:00) to 5:00 AM next morning.
+       * Any time before 17:00 belongs to the previous calendar date's study day.
+       */
+      function getStudyDayKey(now) {
+        const d = new Date(now.getTime());
+        if (d.getHours() < DAY_START_HOUR) {
+          d.setDate(d.getDate() - 1);
+        }
+        return formatDateKey(d);
+      }
+
+      function parseDateKey(dateKey) {
+        const parts = String(dateKey).split("-").map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0);
+      }
+
+      function shiftDateKey(dateKey, deltaDays) {
+        const d = parseDateKey(dateKey);
+        d.setDate(d.getDate() + deltaDays);
+        return formatDateKey(d);
+      }
+
+      function formatHumanDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        return d.toLocaleDateString("en-IN", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      function formatShortChartDate(dateKey) {
+        const d = parseDateKey(dateKey);
+        return d.toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short"
+        });
+      }
+
+      function parseTimeToMinutes(timeStr) {
+        const parts = String(timeStr || "00:00").split(":").map(Number);
+        return (parts[0] || 0) * 60 + (parts[1] || 0);
+      }
+
+      /**
+       * Maps clock time to minutes elapsed since 17:00 (5:00 PM) so sorting
+       * orders 17:00 → 23:59 → 00:00 → 16:59 naturally.
+       */
+      function toStudyDayOffset(timeStr) {
+        const mins = parseTimeToMinutes(timeStr);
+        const startMins = DAY_START_HOUR * 60;
+        return mins >= startMins ? mins - startMins : mins + (1440 - startMins);
+      }
+
+      function formatDuration(startStr, endStr) {
+        const s = parseTimeToMinutes(startStr);
+        const e = parseTimeToMinutes(endStr);
+        let diff = e - s;
+        if (diff <= 0) diff += 1440;
+        const hrs = Math.floor(diff / 60);
+        const mins = diff % 60;
+        if (hrs > 0 && mins > 0) return hrs + "h " + mins + "m";
+        if (hrs > 0) return hrs + "h";
+        return mins + "m";
+      }
+
+      function isCurrentTimeInBlock(startStr, endStr, now) {
+        const cur = now.getHours() * 60 + now.getMinutes();
+        const s = parseTimeToMinutes(startStr);
+        const e = parseTimeToMinutes(endStr);
+        if (s < e) {
+          return cur >= s && cur < e;
+        }
+        return cur >= s || cur < e;
+      }
+
+      function daysUntilDate(targetDateStr) {
+        if (!targetDateStr) return null;
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const target = parseDateKey(targetDateStr);
+        target.setHours(0, 0, 0, 0);
+        return Math.round((target - todayStart) / 86400000);
+      }
+
+      /**
+       * Ensures a snapshot exists for the current active study day.
+       * Past days' snapshots are never overwritten.
+       */
+      function ensureTodayLog() {
+        activeStudyDayKey = getStudyDayKey(new Date());
+        if (!state.dailyLogs[activeStudyDayKey]) {
+          state.dailyLogs[activeStudyDayKey] = {
+            blocks: deepClone(state.timetableTemplate),
+            ticks: {}
+          };
+          saveState();
+        }
+        return state.dailyLogs[activeStudyDayKey];
+      }
+
+      /**
+       * Calculates score using ONLY study blocks from that day's own snapshot.
+       */
+      function computeLogScore(log) {
+        if (!log || !Array.isArray(log.blocks)) {
+          return { totalStudy: 0, yesCount: 0, noCount: 0, pendingCount: 0, percent: 0 };
+        }
+        const studyBlocks = log.blocks.filter((b) => b.isStudy);
+        const ticks = log.ticks || {};
+        let yesCount = 0;
+        let noCount = 0;
+        studyBlocks.forEach((b) => {
+          if (ticks[b.id] === "yes") yesCount++;
+          else if (ticks[b.id] === "no") noCount++;
+        });
+        const totalStudy = studyBlocks.length;
+        const pendingCount = Math.max(0, totalStudy - yesCount - noCount);
+        const percent =
+          totalStudy > 0 ? Math.round((yesCount / totalStudy) * 100) : 0;
+        return { totalStudy, yesCount, noCount, pendingCount, percent };
+      }
+
+      function calculateExamProgress(exam) {
+        let totalChecks = 0;
+        let doneChecks = 0;
+        if (exam && Array.isArray(exam.subjects)) {
+          exam.subjects.forEach((subj) => {
+            if (!Array.isArray(subj.chapters)) return;
+            subj.chapters.forEach((ch) => {
+              if (subj.isSimpleChecklist) {
+                totalChecks++;
+                if (ch.done) doneChecks++;
+              } else if (Array.isArray(ch.items)) {
+                ch.items.forEach((item) => {
+                  totalChecks++;
+                  if (item.done) doneChecks++;
+                });
+              }
+            });
+          });
+        }
+        const percent =
+          totalChecks > 0 ? Math.round((doneChecks / totalChecks) * 100) : 0;
+        return { percent, doneChecks, totalChecks };
+      }
+
+      /* ---------------------------------------------------------
+         LOCAL STORAGE & STATE MANAGEMENT
+         --------------------------------------------------------- */
+      function createDefaultState() {
+        return {
+          version: 2,
+          timetableTemplate: deepClone(DEFAULT_TIMETABLE),
+          dailyLogs: {},
+          exams: createDefaultExams()
+        };
+      }
+
+      /**
+       * Non-destructive migration from v1 (empty chapters) to v2 (official syllabus).
+       * Keeps all existing timetable logs, dates, and any chapters the user already added.
+       */
+      function migrateStateIfNeeded(loaded) {
+        let changed = false;
+        const defaults = createDefaultExams();
+
+        if (!loaded.version || loaded.version < 2) {
+          ["hsc", "mhtcet"].forEach((examKey) => {
+            const exam = loaded.exams[examKey];
+            const defExam = defaults[examKey];
+            if (!exam || !Array.isArray(exam.subjects)) return;
+
+            defExam.subjects.forEach((defSubj) => {
+              const existingSubj = exam.subjects.find(
+                (s) => s.id === defSubj.id || s.name.toLowerCase() === defSubj.name.toLowerCase()
+              );
+              if (existingSubj && Array.isArray(existingSubj.chapters) && existingSubj.chapters.length === 0) {
+                existingSubj.chapters = deepClone(defSubj.chapters);
+                changed = true;
+              }
+            });
+          });
+
+          if (
+            loaded.exams.nsat &&
+            Array.isArray(loaded.exams.nsat.subjects) &&
+            loaded.exams.nsat.subjects.length === 0
+          ) {
+            loaded.exams.nsat.subjects = deepClone(defaults.nsat.subjects);
+            changed = true;
+          }
+
+          loaded.version = 2;
+          changed = true;
+        }
+        return changed;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = createDefaultState();
+            saveState();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          const fallback = createDefaultState();
+          state = {
+            version: typeof parsed.version === "number" ? parsed.version : 1,
+            timetableTemplate:
+              Array.isArray(parsed.timetableTemplate) &&
+              parsed.timetableTemplate.length > 0
+                ? parsed.timetableTemplate
+                : fallback.timetableTemplate,
+            dailyLogs:
+              parsed.dailyLogs && typeof parsed.dailyLogs === "object"
+                ? parsed.dailyLogs
+                : {},
+            exams:
+              parsed.exams && typeof parsed.exams === "object"
+                ? {
+                    hsc: parsed.exams.hsc || fallback.exams.hsc,
+                    mhtcet: parsed.exams.mhtcet || fallback.exams.mhtcet,
+                    nsat: parsed.exams.nsat || fallback.exams.nsat
+                  }
+                : fallback.exams
+          };
+
+          if (migrateStateIfNeeded(state)) {
+            saveState();
+          }
+        } catch (err) {
+          console.error("Failed to load localStorage state:", err);
+          state = createDefaultState();
+          saveState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error("Failed to save localStorage state:", err);
+          showToast("Storage full or unavailable — could not save.");
+        }
+      }
+
+      /* ---------------------------------------------------------
+         UI RENDERERS — HOME PAGE
+         --------------------------------------------------------- */
+      function renderClockAndStudyDay() {
+        const now = new Date();
+        const dayEl = document.getElementById("study-day-label");
+        const clockEl = document.getElementById("live-clock");
+
+        if (dayEl) {
+          dayEl.textContent = formatHumanDate(activeStudyDayKey);
+        }
+        if (clockEl) {
+          clockEl.textContent = now.toLocaleTimeString("en-IN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+          });
+        }
+      }
+
+      function renderExamCards() {
+        const grid = document.getElementById("exam-cards-grid");
+        if (!grid) return;
+
+        const order = ["hsc", "mhtcet", "nsat"];
+        grid.innerHTML = order
+          .map((key) => {
+            const exam = state.exams[key];
+            if (!exam) return "";
+            const prog = calculateExamProgress(exam);
+            const days = daysUntilDate(exam.targetDate);
+
+            let badgeText = "Set date";
+            let isUrgent = false;
+            if (days !== null) {
+              if (days > 1) {
+                badgeText = days + " days left";
+                isUrgent = days <= 30;
+              } else if (days === 1) {
+                badgeText = "Tomorrow";
+                isUrgent = true;
+              } else if (days === 0) {
+                badgeText = "Exam Day!";
+                isUrgent = true;
+              } else {
+                badgeText = Math.abs(days) + "d ago";
+              }
+            }
+
+            const dateDisplay = exam.targetDate
+              ? formatHumanDate(exam.targetDate)
+              : "No date set";
+            const metaText =
+              prog.totalChecks > 0
+                ? prog.doneChecks + " / " + prog.totalChecks + " tasks"
+                : "No tasks yet";
+
+            return `
+              <article class="exam-card">
+                <div class="exam-top">
+                  <div>
+                    <h3 class="exam-name">${escapeHTML(exam.name)}</h3>
+                    <div class="exam-date-label">${escapeHTML(dateDisplay)}</div>
+                  </div>
+                  <div class="countdown-badge ${isUrgent ? "urgent" : ""}">
+                    ${escapeHTML(badgeText)}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="progress-row">
+                    <span class="progress-pct">${prog.percent}%</span>
+                    <span class="progress-meta">${escapeHTML(metaText)}</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: ${prog.percent}%;"></div>
+                  </div>
+                </div>
+
+                <div class="exam-date-editor">
+                  <label for="exam-date-${key}">Exam Date:</label>
+                  <input
+                    id="exam-date-${key}"
+                    class="date-input"
+                    type="date"
+                    value="${escapeHTML(exam.targetDate || "")}"
+                    data-exam-date="${key}"
+                  />
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        grid.querySelectorAll("[data-exam-date]").forEach((input) => {
+          input.addEventListener("change", () => {
+            const examKey = input.getAttribute("data-exam-date");
+            if (state.exams[examKey]) {
+              state.exams[examKey].targetDate = input.value;
+              saveState();
+              renderExamCards();
+              showToast(state.exams[examKey].name + " date updated.");
+            }
+          });
+        });
+      }
+
+      function renderTodayScore() {
+        const log = ensureTodayLog();
+        const stats = computeLogScore(log);
+
+        const pctEl = document.getElementById("score-pct-text");
+        const ringEl = document.getElementById("score-ring-fg");
+        const yesEl = document.getElementById("stat-yes");
+        const noEl = document.getElementById("stat-no");
+        const pendEl = document.getElementById("stat-pending");
+        const subEl = document.getElementById("score-date-sub");
+
+        if (pctEl) pctEl.textContent = stats.percent + "%";
+        if (yesEl) yesEl.textContent = String(stats.yesCount);
+        if (noEl) noEl.textContent = String(stats.noCount);
+        if (pendEl) pendEl.textContent = String(stats.pendingCount);
+        if (subEl) {
+          subEl.textContent =
+            stats.yesCount + " / " + stats.totalStudy + " study blocks completed";
+        }
+        if (ringEl) {
+          const offset =
+            RING_CIRCUMFERENCE - (stats.percent / 100) * RING_CIRCUMFERENCE;
+          ringEl.style.strokeDasharray = RING_CIRCUMFERENCE.toFixed(2);
+          ringEl.style.strokeDashoffset = offset.toFixed(2);
+        }
+      }
+
+      function renderSevenDayChart() {
+        const container = document.getElementById("seven-day-chart");
+        const avgPill = document.getElementById("chart-avg-pill");
+        if (!container) return;
+
+        const days = [];
+        let sumLogged = 0;
+        let countLogged = 0;
+
+        for (let i = 6; i >= 0; i--) {
+          const key = shiftDateKey(activeStudyDayKey, -i);
+          const isToday = i === 0;
+          const log = state.dailyLogs[key];
+          if (log) {
+            const sc = computeLogScore(log);
+            days.push({
+              key,
+              isToday,
+              hasLog: true,
+              percent: sc.percent,
+              yesCount: sc.yesCount,
+              totalStudy: sc.totalStudy
+            });
+            sumLogged += sc.percent;
+            countLogged++;
+          } else {
+            days.push({
+              key,
+              isToday,
+              hasLog: false,
+              percent: 0,
+              yesCount: 0,
+              totalStudy: 0
+            });
+          }
+        }
+
+        const avg = countLogged > 0 ? Math.round(sumLogged / countLogged) : 0;
+        if (avgPill) {
+          avgPill.textContent = "7-Day Avg: " + avg + "%";
+        }
+
+        const gridLinesHTML = `
+          <div class="chart-gridline" style="top: 26px;"><span>100%</span></div>
+          <div class="chart-gridline" style="top: calc(26px + (100% - 54px) * 0.5);"><span>50%</span></div>
+        `;
+
+        const colsHTML = days
+          .map((d) => {
+            const label = d.isToday ? "Today" : formatShortChartDate(d.key);
+            const barHeight = d.hasLog ? Math.max(d.percent, 4) : 6;
+            const titleText = d.hasLog
+              ? formatHumanDate(d.key) +
+                ": " +
+                d.percent +
+                "% (" +
+                d.yesCount +
+                "/" +
+                d.totalStudy +
+                " study blocks)"
+              : formatHumanDate(d.key) + ": No data recorded";
+
+            return `
+              <div class="chart-col" data-chart-info="${escapeHTML(titleText)}" title="${escapeHTML(titleText)}">
+                <div class="chart-bar-area">
+                  <div class="chart-val ${d.hasLog ? "" : "empty"}">
+                    ${d.hasLog ? d.percent + "%" : "—"}
+                  </div>
+                  <div
+                    class="chart-bar ${d.isToday ? "is-today" : ""} ${d.hasLog ? "" : "no-log"}"
+                    style="height: ${barHeight}%;"
+                  ></div>
+                </div>
+                <div class="chart-label ${d.isToday ? "is-today" : ""}">${escapeHTML(label)}</div>
+              </div>
+            `;
+          })
+          .join("");
+
+        container.innerHTML = gridLinesHTML + colsHTML;
+
+        container.querySelectorAll(".chart-col").forEach((col) => {
+          col.addEventListener("click", () => {
+            const info = col.getAttribute("data-chart-info");
+            if (info) showToast(info);
+          });
+        });
+      }
+
+      function renderTodayTimetable() {
+        const list = document.getElementById("today-timetable-list");
+        if (!list) return;
+
+        const log = ensureTodayLog();
+        const now = new Date();
+        const ticks = log.ticks || {};
+
+        if (!log.blocks || log.blocks.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state-box">
+              No timetable blocks found for today. Click <strong>Edit Schedule</strong> to add blocks.
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = log.blocks
+          .map((blk) => {
+            const status = ticks[blk.id] || null;
+            const isNow = isCurrentTimeInBlock(blk.start, blk.end, now);
+            const rowClasses = ["tt-row"];
+            if (isNow) rowClasses.push("is-current");
+            if (status === "yes") rowClasses.push("status-yes");
+            if (status === "no") rowClasses.push("status-no");
+
+            return `
+              <div class="${rowClasses.join(" ")}">
+                <div class="tt-time-wrap">
+                  <span class="tt-time">${escapeHTML(blk.start)} – ${escapeHTML(blk.end)}</span>
+                  <span class="tt-duration">${escapeHTML(formatDuration(blk.start, blk.end))}</span>
+                </div>
+
+                <div class="tt-info">
+                  <span class="tt-label">${escapeHTML(blk.label)}</span>
+                  <span class="badge ${blk.isStudy ? "badge-study" : "badge-break"}">
+                    ${blk.isStudy ? "Study" : "Break / Rest"}
+                  </span>
+                  ${isNow ? '<span class="badge badge-now">Now</span>' : ""}
+                </div>
+
+                <div class="tt-actions">
+                  <span class="followed-caption">Followed?</span>
+                  <button
+                    type="button"
+                    class="yn-btn ${status === "yes" ? "yes-active" : ""}"
+                    data-tick-block="${escapeHTML(blk.id)}"
+                    data-tick-val="yes"
+                  >
+                    Yes
+                  </button>
+                  <button
+                    type="button"
+                    class="yn-btn ${status === "no" ? "no-active" : ""}"
+                    data-tick-block="${escapeHTML(blk.id)}"
+                    data-tick-val="no"
+                  >
+                    No
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        list.querySelectorAll("[data-tick-block]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const blockId = btn.getAttribute("data-tick-block");
+            const val = btn.getAttribute("data-tick-val");
+            const todayLog = ensureTodayLog();
+            if (!todayLog.ticks) todayLog.ticks = {};
+
+            // Toggle off if already selected
+            if (todayLog.ticks[blockId] === val) {
+              delete todayLog.ticks[blockId];
+            } else {
+              todayLog.ticks[blockId] = val;
+            }
+            saveState();
+            renderTodayScore();
+            renderSevenDayChart();
+            renderTodayTimetable();
+          });
+        });
+      }
+
+      function renderHome() {
+        ensureTodayLog();
+        renderClockAndStudyDay();
+        renderExamCards();
+        renderTodayScore();
+        renderSevenDayChart();
+        renderTodayTimetable();
+      }
+
+      /* ---------------------------------------------------------
+         UI RENDERERS — CHAPTER TRACKER PAGE (STEP 2)
+         --------------------------------------------------------- */
+      function calculateSubjectProgress(subj) {
+        let total = 0;
+        let done = 0;
+        if (!subj || !Array.isArray(subj.chapters)) {
+          return { percent: 0, done: 0, total: 0 };
+        }
+        subj.chapters.forEach((ch) => {
+          if (subj.isSimpleChecklist) {
+            total++;
+            if (ch.done) done++;
+          } else if (Array.isArray(ch.items)) {
+            ch.items.forEach((item) => {
+              total++;
+              if (item.done) done++;
+            });
+          }
+        });
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { percent, done, total };
+      }
+
+      function calculateChapterProgress(ch) {
+        const items = Array.isArray(ch.items) ? ch.items : [];
+        const total = items.length;
+        const done = items.filter((item) => item.done).length;
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { percent, done, total };
+      }
+
+      function renderChapterTracker() {
+        const root = document.getElementById("chapter-tracker-root");
+        if (!root) return;
+
+        const allOrder = ["hsc", "mhtcet", "nsat"];
+        const visibleExams =
+          activeExamFilter === "all" ? allOrder : [activeExamFilter];
+
+        updateExpandCollapseAllButton(visibleExams);
+
+        root.innerHTML = visibleExams
+          .map((examKey) => {
+            const exam = state.exams[examKey];
+            if (!exam) return "";
+            const examProg = calculateExamProgress(exam);
+            const examMeta =
+              examProg.totalChecks > 0
+                ? examProg.doneChecks +
+                  " / " +
+                  examProg.totalChecks +
+                  " checklist items completed"
+                : "No checklist items yet";
+
+            const subjectsHTML =
+              exam.subjects.length === 0
+                ? `
+                  <div class="empty-state-box">
+                    No subjects added for <strong>${escapeHTML(exam.name)}</strong> yet. Click
+                    <strong>+ Add Subject</strong> above to create your subjects and topics.
+                  </div>
+                `
+                : `<div class="subject-list">
+                    ${exam.subjects
+                      .map((subj) => renderSubjectCardHTML(examKey, subj))
+                      .join("")}
+                  </div>`;
+
+            return `
+              <section class="exam-section" data-exam-section="${examKey}">
+                <div class="exam-section-head">
+                  <div class="exam-section-meta">
+                    <div class="exam-section-title-row">
+                      <h3 class="exam-section-title">${escapeHTML(exam.name)}</h3>
+                      <span class="exam-pct-pill">${examProg.percent}%</span>
+                      <span class="section-subtitle" style="margin-top: 0;">${escapeHTML(examMeta)}</span>
+                    </div>
+                    <div class="progress-track exam-section-progress">
+                      <div class="progress-fill" style="width: ${examProg.percent}%;"></div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    data-action="add-subject"
+                    data-exam="${examKey}"
+                  >
+                    + Add Subject
+                  </button>
+                </div>
+
+                ${subjectsHTML}
+              </section>
+            `;
+          })
+          .join("");
+      }
+
+      function renderSubjectCardHTML(examKey, subj) {
+        const sProg = calculateSubjectProgress(subj);
+        const isCollapsed = collapsedSubjects.has(subj.id);
+
+        let bodyContent = "";
+
+        if (subj.isSimpleChecklist) {
+          const itemsHTML =
+            subj.chapters.length === 0
+              ? `<div class="empty-state-box">No checklist items yet. Add one below.</div>`
+              : `<div class="checklist-grid">
+                  ${subj.chapters
+                    .map(
+                      (ch) => `
+                        <div class="check-row ${ch.done ? "done" : ""}">
+                          <label class="check-label">
+                            <input
+                              type="checkbox"
+                              ${ch.done ? "checked" : ""}
+                              data-action="toggle-simple-item"
+                              data-exam="${examKey}"
+                              data-subj="${escapeHTML(subj.id)}"
+                              data-chap="${escapeHTML(ch.id)}"
+                            />
+                            <span class="check-text">${escapeHTML(ch.name)}</span>
+                          </label>
+                          <div class="check-actions">
+                            <button
+                              type="button"
+                              class="icon-btn"
+                              data-action="rename-chapter"
+                              data-exam="${examKey}"
+                              data-subj="${escapeHTML(subj.id)}"
+                              data-chap="${escapeHTML(ch.id)}"
+                            >
+                              Rename
+                            </button>
+                            <button
+                              type="button"
+                              class="icon-btn danger"
+                              data-action="delete-chapter"
+                              data-exam="${examKey}"
+                              data-subj="${escapeHTML(subj.id)}"
+                              data-chap="${escapeHTML(ch.id)}"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>`;
+
+          bodyContent = `
+            ${itemsHTML}
+            <div class="inline-add-row">
+              <input
+                type="text"
+                class="input"
+                placeholder="Add item to ${escapeHTML(subj.name)}..."
+                maxlength="80"
+                data-add-chapter-input="${escapeHTML(subj.id)}"
+              />
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                data-action="add-chapter"
+                data-exam="${examKey}"
+                data-subj="${escapeHTML(subj.id)}"
+              >
+                + Add Item
+              </button>
+            </div>
+          `;
+        } else {
+          const chaptersHTML =
+            subj.chapters.length === 0
+              ? `<div class="empty-state-box">No chapters added in <strong>${escapeHTML(subj.name)}</strong> yet. Add your first chapter below.</div>`
+              : `<div class="chapter-list">
+                  ${subj.chapters
+                    .map((ch) => renderChapterCardHTML(examKey, subj, ch))
+                    .join("")}
+                </div>`;
+
+          bodyContent = `
+            ${chaptersHTML}
+            <div class="inline-add-row">
+              <input
+                type="text"
+                class="input"
+                placeholder="Add chapter name in ${escapeHTML(subj.name)}..."
+                maxlength="80"
+                data-add-chapter-input="${escapeHTML(subj.id)}"
+              />
+              <button
+                type="button"
+                class="btn btn-sm btn-primary"
+                data-action="add-chapter"
+                data-exam="${examKey}"
+                data-subj="${escapeHTML(subj.id)}"
+              >
+                + Add Chapter
+              </button>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="subject-card ${isCollapsed ? "collapsed" : ""}" data-subj-card="${escapeHTML(subj.id)}">
+            <div class="subject-header">
+              <button
+                type="button"
+                class="subject-toggle-btn"
+                data-action="toggle-subject"
+                data-subj="${escapeHTML(subj.id)}"
+                aria-expanded="${!isCollapsed}"
+              >
+                <span class="subject-chevron" aria-hidden="true">&#9662;</span>
+                <span>${escapeHTML(subj.name)}</span>
+              </button>
+
+              <div class="subject-right">
+                <div class="subject-prog-wrap" title="${sProg.done} of ${sProg.total} done">
+                  <div class="subject-prog-bar">
+                    <div class="subject-prog-fill" style="width: ${sProg.percent}%;"></div>
+                  </div>
+                  <span class="subject-prog-text">${sProg.percent}% (${sProg.done}/${sProg.total})</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="icon-btn"
+                  data-action="rename-subject"
+                  data-exam="${examKey}"
+                  data-subj="${escapeHTML(subj.id)}"
+                >
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  data-action="delete-subject"
+                  data-exam="${examKey}"
+                  data-subj="${escapeHTML(subj.id)}"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            <div class="subject-body">
+              ${bodyContent}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderChapterCardHTML(examKey, subj, ch) {
+        const cProg = calculateChapterProgress(ch);
+        const isComplete = cProg.total > 0 && cProg.percent === 100;
+
+        const checklistHTML =
+          cProg.total === 0
+            ? `<div class="section-subtitle">No checklist items yet. Add one below.</div>`
+            : `<div class="checklist-grid">
+                ${ch.items
+                  .map(
+                    (item) => `
+                      <div class="check-row ${item.done ? "done" : ""}">
+                        <label class="check-label">
+                          <input
+                            type="checkbox"
+                            ${item.done ? "checked" : ""}
+                            data-action="toggle-check-item"
+                            data-exam="${examKey}"
+                            data-subj="${escapeHTML(subj.id)}"
+                            data-chap="${escapeHTML(ch.id)}"
+                            data-item="${escapeHTML(item.id)}"
+                          />
+                          <span class="check-text">${escapeHTML(item.label)}</span>
+                        </label>
+                        <div class="check-actions">
+                          <button
+                            type="button"
+                            class="icon-btn"
+                            data-action="rename-check-item"
+                            data-exam="${examKey}"
+                            data-subj="${escapeHTML(subj.id)}"
+                            data-chap="${escapeHTML(ch.id)}"
+                            data-item="${escapeHTML(item.id)}"
+                          >
+                            Rename
+                          </button>
+                          <button
+                            type="button"
+                            class="icon-btn danger"
+                            data-action="delete-check-item"
+                            data-exam="${examKey}"
+                            data-subj="${escapeHTML(subj.id)}"
+                            data-chap="${escapeHTML(ch.id)}"
+                            data-item="${escapeHTML(item.id)}"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    `
+                  )
+                  .join("")}
+              </div>`;
+
+        return `
+          <div class="chapter-card">
+            <div class="chapter-head">
+              <div class="chapter-title-wrap">
+                <span class="chapter-title">${escapeHTML(ch.name)}</span>
+                <span class="chapter-pct ${isComplete ? "complete" : ""}">
+                  ${cProg.percent}% (${cProg.done}/${cProg.total})
+                </span>
+              </div>
+              <div class="chapter-actions">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  data-action="rename-chapter"
+                  data-exam="${examKey}"
+                  data-subj="${escapeHTML(subj.id)}"
+                  data-chap="${escapeHTML(ch.id)}"
+                >
+                  Rename
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  data-action="delete-chapter"
+                  data-exam="${examKey}"
+                  data-subj="${escapeHTML(subj.id)}"
+                  data-chap="${escapeHTML(ch.id)}"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+
+            <div class="chapter-prog-track">
+              <div
+                class="chapter-prog-fill ${isComplete ? "complete" : ""}"
+                style="width: ${cProg.percent}%;"
+              ></div>
+            </div>
+
+            ${checklistHTML}
+
+            <div class="mini-add-item">
+              <input
+                type="text"
+                class="input"
+                placeholder="Add checklist item..."
+                maxlength="70"
+                data-add-item-input="${escapeHTML(ch.id)}"
+              />
+              <button
+                type="button"
+                class="btn btn-sm"
+                data-action="add-check-item"
+                data-exam="${examKey}"
+                data-subj="${escapeHTML(subj.id)}"
+                data-chap="${escapeHTML(ch.id)}"
+              >
+                + Item
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      /* ---------- Chapter Tracker CRUD Helpers ---------- */
+      function findSubject(examKey, subjId) {
+        const exam = state.exams[examKey];
+        if (!exam) return null;
+        return exam.subjects.find((s) => s.id === subjId) || null;
+      }
+
+      function findChapter(examKey, subjId, chapId) {
+        const subj = findSubject(examKey, subjId);
+        if (!subj) return null;
+        return subj.chapters.find((c) => c.id === chapId) || null;
+      }
+
+      function syncTrackerAndHome() {
+        saveState();
+        renderChapterTracker();
+        renderExamCards();
+      }
+
+      function getDefaultTasksForExam(examKey) {
+        if (examKey === "hsc") return "Theory, Derivation/Theorem, Numericals";
+        if (examKey === "mhtcet") return "MHT-CET Questionnaire, MHT-CET PYQ";
+        if (examKey === "nsat") return "Concept, Practice, Mock Questions";
+        return "";
+      }
+
+      function getVisibleSubjectIds(visibleExams) {
+        const ids = [];
+        visibleExams.forEach((key) => {
+          const exam = state.exams[key];
+          if (exam && Array.isArray(exam.subjects)) {
+            exam.subjects.forEach((s) => ids.push(s.id));
+          }
+        });
+        return ids;
+      }
+
+      function updateExpandCollapseAllButton(visibleExams) {
+        const btn = document.getElementById("toggle-all-subjects-btn");
+        if (!btn) return;
+        const ids = getVisibleSubjectIds(visibleExams);
+        const anyExpanded = ids.some((id) => !collapsedSubjects.has(id));
+        btn.textContent = anyExpanded ? "Collapse All" : "Expand All";
+      }
+
+      function collapseAllSubjectsInitially() {
+        collapsedSubjects.clear();
+        ["hsc", "mhtcet", "nsat"].forEach((key) => {
+          const exam = state.exams[key];
+          if (exam && Array.isArray(exam.subjects)) {
+            exam.subjects.forEach((s) => collapsedSubjects.add(s.id));
+          }
+        });
+      }
+
+      function handleAddSubject(examKey) {
+        const exam = state.exams[examKey];
+        if (!exam) return;
+
+        openPromptModal({
+          title: "Add Subject to " + exam.name,
+          label: "Subject Name",
+          placeholder: "e.g. Physics, DSA, Aptitude",
+          showSubjectOptions: true,
+          defaultTasksText: getDefaultTasksForExam(examKey),
+          onSubmit: ({ value, mode, tasksText }) => {
+            const isSimple = mode === "simple";
+            const parsedTasks = isSimple
+              ? []
+              : tasksText
+                  .split(",")
+                  .map((t) => t.trim())
+                  .filter(Boolean);
+
+            const newSubj = {
+              id: generateId("subj"),
+              name: value,
+              isSimpleChecklist: isSimple,
+              defaultTasks: parsedTasks,
+              chapters: []
+            };
+            exam.subjects.push(newSubj);
+            collapsedSubjects.delete(newSubj.id);
+            syncTrackerAndHome();
+            showToast('Added subject "' + value + '".');
+          }
+        });
+      }
+
+      function handleAddChapter(examKey, subjId) {
+        const subj = findSubject(examKey, subjId);
+        if (!subj) return;
+        const input = document.querySelector(
+          '[data-add-chapter-input="' + escapeAttrValue(subjId) + '"]'
+        );
+        if (!input) return;
+        const name = input.value.trim();
+        if (!name) {
+          showToast("Please enter a name first.");
+          input.focus();
+          return;
+        }
+
+        if (subj.isSimpleChecklist) {
+          subj.chapters.push({
+            id: generateId("chap"),
+            name,
+            done: false,
+            items: []
+          });
+        } else {
+          const tasks = Array.isArray(subj.defaultTasks) ? subj.defaultTasks : [];
+          subj.chapters.push({
+            id: generateId("chap"),
+            name,
+            done: false,
+            items: tasks.map((label) => ({
+              id: generateId("itm"),
+              label,
+              done: false
+            }))
+          });
+        }
+
+        syncTrackerAndHome();
+        showToast('Added "' + name + '" to ' + subj.name + ".");
+      }
+
+      function handleAddCheckItem(examKey, subjId, chapId) {
+        const ch = findChapter(examKey, subjId, chapId);
+        if (!ch) return;
+        const input = document.querySelector(
+          '[data-add-item-input="' + escapeAttrValue(chapId) + '"]'
+        );
+        if (!input) return;
+        const label = input.value.trim();
+        if (!label) {
+          showToast("Please enter a checklist item name.");
+          input.focus();
+          return;
+        }
+
+        if (!Array.isArray(ch.items)) ch.items = [];
+        ch.items.push({
+          id: generateId("itm"),
+          label,
+          done: false
+        });
+        syncTrackerAndHome();
+        showToast('Added "' + label + '".');
+      }
+
+      function bindChapterTrackerEvents() {
+        const root = document.getElementById("chapter-tracker-root");
+        if (!root) return;
+
+        root.addEventListener("click", (e) => {
+          const target = e.target.closest("[data-action]");
+          if (!target) return;
+
+          const action = target.getAttribute("data-action");
+          const examKey = target.getAttribute("data-exam");
+          const subjId = target.getAttribute("data-subj");
+          const chapId = target.getAttribute("data-chap");
+          const itemId = target.getAttribute("data-item");
+
+          if (action === "toggle-subject") {
+            if (collapsedSubjects.has(subjId)) {
+              collapsedSubjects.delete(subjId);
+            } else {
+              collapsedSubjects.add(subjId);
+            }
+            renderChapterTracker();
+            return;
+          }
+
+          if (action === "add-subject") {
+            handleAddSubject(examKey);
+            return;
+          }
+
+          if (action === "rename-subject") {
+            const subj = findSubject(examKey, subjId);
+            if (!subj) return;
+            openPromptModal({
+              title: "Rename Subject",
+              label: "Subject Name",
+              value: subj.name,
+              onSubmit: ({ value }) => {
+                subj.name = value;
+                syncTrackerAndHome();
+                showToast("Subject renamed.");
+              }
+            });
+            return;
+          }
+
+          if (action === "delete-subject") {
+            const exam = state.exams[examKey];
+            const subj = findSubject(examKey, subjId);
+            if (!exam || !subj) return;
+            openConfirmModal(
+              'Delete "' + subj.name + '"?',
+              'This will permanently remove the subject "' +
+                subj.name +
+                '" and all of its chapters and checklist items.',
+              () => {
+                exam.subjects = exam.subjects.filter((s) => s.id !== subjId);
+                collapsedSubjects.delete(subjId);
+                syncTrackerAndHome();
+                showToast('Deleted "' + subj.name + '".');
+              }
+            );
+            return;
+          }
+
+          if (action === "add-chapter") {
+            handleAddChapter(examKey, subjId);
+            return;
+          }
+
+          if (action === "rename-chapter") {
+            const subj = findSubject(examKey, subjId);
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!subj || !ch) return;
+            openPromptModal({
+              title: subj.isSimpleChecklist
+                ? "Rename Checklist Item"
+                : "Rename Chapter",
+              label: subj.isSimpleChecklist ? "Item Name" : "Chapter Name",
+              value: ch.name,
+              onSubmit: ({ value }) => {
+                ch.name = value;
+                syncTrackerAndHome();
+                showToast("Renamed successfully.");
+              }
+            });
+            return;
+          }
+
+          if (action === "delete-chapter") {
+            const subj = findSubject(examKey, subjId);
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!subj || !ch) return;
+            openConfirmModal(
+              'Delete "' + ch.name + '"?',
+              subj.isSimpleChecklist
+                ? 'Remove "' + ch.name + '" from ' + subj.name + "?"
+                : 'This will delete the chapter "' +
+                  ch.name +
+                  '" and all of its checklist items.',
+              () => {
+                subj.chapters = subj.chapters.filter((c) => c.id !== chapId);
+                syncTrackerAndHome();
+                showToast('Deleted "' + ch.name + '".');
+              }
+            );
+            return;
+          }
+
+          if (action === "add-check-item") {
+            handleAddCheckItem(examKey, subjId, chapId);
+            return;
+          }
+
+          if (action === "rename-check-item") {
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!ch || !Array.isArray(ch.items)) return;
+            const item = ch.items.find((i) => i.id === itemId);
+            if (!item) return;
+            openPromptModal({
+              title: "Rename Checklist Item",
+              label: "Item Name",
+              value: item.label,
+              onSubmit: ({ value }) => {
+                item.label = value;
+                syncTrackerAndHome();
+                showToast("Checklist item renamed.");
+              }
+            });
+            return;
+          }
+
+          if (action === "delete-check-item") {
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!ch || !Array.isArray(ch.items)) return;
+            const removed = ch.items.find((i) => i.id === itemId);
+            ch.items = ch.items.filter((i) => i.id !== itemId);
+            syncTrackerAndHome();
+            if (removed) showToast('Removed "' + removed.label + '".');
+          }
+        });
+
+        root.addEventListener("change", (e) => {
+          const input = e.target;
+          const action = input.getAttribute("data-action");
+          if (!action) return;
+
+          const examKey = input.getAttribute("data-exam");
+          const subjId = input.getAttribute("data-subj");
+          const chapId = input.getAttribute("data-chap");
+          const itemId = input.getAttribute("data-item");
+
+          if (action === "toggle-simple-item") {
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!ch) return;
+            ch.done = input.checked;
+            syncTrackerAndHome();
+          } else if (action === "toggle-check-item") {
+            const ch = findChapter(examKey, subjId, chapId);
+            if (!ch || !Array.isArray(ch.items)) return;
+            const item = ch.items.find((i) => i.id === itemId);
+            if (!item) return;
+            item.done = input.checked;
+            syncTrackerAndHome();
+          }
+        });
+
+        root.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          const input = e.target;
+          if (input.hasAttribute("data-add-chapter-input")) {
+            const row = input.closest(".inline-add-row");
+            const btn = row && row.querySelector('[data-action="add-chapter"]');
+            if (btn) btn.click();
+          } else if (input.hasAttribute("data-add-item-input")) {
+            const row = input.closest(".mini-add-item");
+            const btn = row && row.querySelector('[data-action="add-check-item"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      /* ---------------------------------------------------------
+         UI RENDERERS — EDIT TIMETABLE PAGE
+         --------------------------------------------------------- */
+      function setUnsavedFlag(dirty) {
+        hasUnsavedDraft = dirty;
+        const badge = document.getElementById("unsaved-badge");
+        if (badge) {
+          badge.classList.toggle("visible", dirty);
+        }
+      }
+
+      function loadDraftFromTemplate() {
+        draftTimetable = deepClone(state.timetableTemplate);
+        setUnsavedFlag(false);
+        hideError("add-error-msg");
+        hideError("save-error-msg");
+        renderEditTimetable();
+      }
+
+      function renderEditTimetable() {
+        const list = document.getElementById("edit-block-list");
+        if (!list) return;
+
+        if (draftTimetable.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state-box">
+              No blocks in your timetable. Add one above or click <strong>Reset Default</strong>.
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = draftTimetable
+          .map(
+            (blk, idx) => `
+              <div class="edit-row" data-draft-idx="${idx}">
+                <div class="field-group">
+                  <label class="field-label" for="edit-start-${idx}">Start</label>
+                  <input
+                    id="edit-start-${idx}"
+                    class="input"
+                    type="time"
+                    value="${escapeHTML(blk.start)}"
+                    data-field="start"
+                  />
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="edit-end-${idx}">End</label>
+                  <input
+                    id="edit-end-${idx}"
+                    class="input"
+                    type="time"
+                    value="${escapeHTML(blk.end)}"
+                    data-field="end"
+                  />
+                </div>
+
+                <div class="field-group field-label-name">
+                  <label class="field-label" for="edit-label-${idx}">Block Name</label>
+                  <input
+                    id="edit-label-${idx}"
+                    class="input"
+                    type="text"
+                    maxlength="60"
+                    value="${escapeHTML(blk.label)}"
+                    data-field="label"
+                  />
+                </div>
+
+                <label class="study-toggle">
+                  <input
+                    type="checkbox"
+                    ${blk.isStudy ? "checked" : ""}
+                    data-field="isStudy"
+                  />
+                  Study
+                </label>
+
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger edit-row-del"
+                  data-delete-idx="${idx}"
+                >
+                  Delete
+                </button>
+              </div>
+            `
+          )
+          .join("");
+      }
+
+      function bindEditTimetableEvents() {
+        const list = document.getElementById("edit-block-list");
+        if (list) {
+          list.addEventListener("input", (e) => {
+            const row = e.target.closest("[data-draft-idx]");
+            const field = e.target.getAttribute("data-field");
+            if (!row || !field || field === "isStudy") return;
+            const idx = Number(row.getAttribute("data-draft-idx"));
+            if (!draftTimetable[idx]) return;
+            draftTimetable[idx][field] = e.target.value;
+            setUnsavedFlag(true);
+            hideError("save-error-msg");
+          });
+
+          list.addEventListener("change", (e) => {
+            const row = e.target.closest("[data-draft-idx]");
+            const field = e.target.getAttribute("data-field");
+            if (!row || field !== "isStudy") return;
+            const idx = Number(row.getAttribute("data-draft-idx"));
+            if (!draftTimetable[idx]) return;
+            draftTimetable[idx].isStudy = e.target.checked;
+            setUnsavedFlag(true);
+          });
+
+          list.addEventListener("click", (e) => {
+            const delBtn = e.target.closest("[data-delete-idx]");
+            if (!delBtn) return;
+            const idx = Number(delBtn.getAttribute("data-delete-idx"));
+            if (isNaN(idx) || !draftTimetable[idx]) return;
+            const removed = draftTimetable.splice(idx, 1)[0];
+            setUnsavedFlag(true);
+            renderEditTimetable();
+            showToast('Removed "' + removed.label + '" (click Save Timetable to apply).');
+          });
+        }
+
+        // Add block button
+        const addBtn = document.getElementById("add-block-btn");
+        if (addBtn) {
+          addBtn.addEventListener("click", () => {
+            const startEl = document.getElementById("new-start");
+            const endEl = document.getElementById("new-end");
+            const labelEl = document.getElementById("new-label");
+            const studyEl = document.getElementById("new-is-study");
+
+            const start = startEl.value.trim();
+            const end = endEl.value.trim();
+            const label = labelEl.value.trim();
+            const isStudy = studyEl.checked;
+
+            if (!start || !end) {
+              showError("add-error-msg", "Please enter both a start time and an end time.");
+              return;
+            }
+            if (!label) {
+              showError("add-error-msg", "Please enter a name for the time block.");
+              labelEl.focus();
+              return;
+            }
+            if (start === end) {
+              showError("add-error-msg", "Start time and end time cannot be identical.");
+              return;
+            }
+
+            hideError("add-error-msg");
+            draftTimetable.push({
+              id: generateId("blk"),
+              start,
+              end,
+              label,
+              isStudy
+            });
+            labelEl.value = "";
+            setUnsavedFlag(true);
+            renderEditTimetable();
+            showToast('Added "' + label + '" (click Save Timetable to apply).');
+          });
+        }
+
+        // Enter key in new-label triggers Add
+        const newLabelEl = document.getElementById("new-label");
+        if (newLabelEl) {
+          newLabelEl.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && addBtn) addBtn.click();
+          });
+        }
+
+        // Sort blocks by 5 PM study-day order
+        const sortBtn = document.getElementById("sort-blocks-btn");
+        if (sortBtn) {
+          sortBtn.addEventListener("click", () => {
+            draftTimetable.sort(
+              (a, b) => toStudyDayOffset(a.start) - toStudyDayOffset(b.start)
+            );
+            setUnsavedFlag(true);
+            renderEditTimetable();
+            showToast("Sorted from 5:00 PM onward (click Save Timetable to keep).");
+          });
+        }
+
+        // Reset to Default
+        const resetBtn = document.getElementById("reset-default-btn");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            openConfirmModal(
+              "Reset to Default Timetable?",
+              "This will replace your current draft with the original Maharashtra HSC 5 PM – 5 AM schedule. Past days will remain unchanged.",
+              () => {
+                draftTimetable = deepClone(DEFAULT_TIMETABLE);
+                setUnsavedFlag(true);
+                renderEditTimetable();
+                showToast("Default schedule loaded. Click Save Timetable to apply.");
+              }
+            );
+          });
+        }
+
+        // Save Timetable (Updates template + TODAY ONLY, preserving past days!)
+        const saveBtn = document.getElementById("save-timetable-btn");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => {
+            if (draftTimetable.length === 0) {
+              showError("save-error-msg", "Add at least one time block before saving.");
+              return;
+            }
+
+            for (let i = 0; i < draftTimetable.length; i++) {
+              const b = draftTimetable[i];
+              b.label = String(b.label || "").trim();
+              if (!b.start || !b.end || !b.label) {
+                showError(
+                  "save-error-msg",
+                  "Row " + (i + 1) + " is missing a start time, end time, or name."
+                );
+                return;
+              }
+              if (b.start === b.end) {
+                showError(
+                  "save-error-msg",
+                  'Block "' + b.label + '" has identical start and end times.'
+                );
+                return;
+              }
+            }
+
+            hideError("save-error-msg");
+            state.timetableTemplate = deepClone(draftTimetable);
+
+            // Update ONLY today's log snapshot while preserving existing Yes/No ticks
+            activeStudyDayKey = getStudyDayKey(new Date());
+            const existingToday = state.dailyLogs[activeStudyDayKey];
+            const preservedTicks = {};
+            if (existingToday && existingToday.ticks) {
+              state.timetableTemplate.forEach((blk) => {
+                if (existingToday.ticks[blk.id]) {
+                  preservedTicks[blk.id] = existingToday.ticks[blk.id];
+                }
+              });
+            }
+
+            state.dailyLogs[activeStudyDayKey] = {
+              blocks: deepClone(state.timetableTemplate),
+              ticks: preservedTicks
+            };
+
+            saveState();
+            setUnsavedFlag(false);
+            renderHome();
+            showToast("Timetable saved! Past days remain untouched.");
+          });
+        }
+      }
+
+      /* ---------------------------------------------------------
+         NAVIGATION, MODALS, TOAST & ERROR HELPERS
+         --------------------------------------------------------- */
+      function switchPage(pageName) {
+        document.querySelectorAll(".page").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "page-" + pageName);
+        });
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-page") === pageName);
+        });
+
+        if (pageName === "home") {
+          renderHome();
+        } else if (pageName === "chapters") {
+          renderChapterTracker();
+        } else if (pageName === "timetable") {
+          loadDraftFromTemplate();
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        document.getElementById("modal-title").textContent = title;
+        document.getElementById("modal-body").textContent = message;
+        modalConfirmCallback = onConfirm;
+        document.getElementById("confirm-modal").classList.add("open");
+      }
+
+      function closeConfirmModal() {
+        document.getElementById("confirm-modal").classList.remove("open");
+        modalConfirmCallback = null;
+      }
+
+      function openPromptModal({
+        title,
+        label,
+        value = "",
+        placeholder = "",
+        showSubjectOptions = false,
+        defaultTasksText = "",
+        onSubmit
+      }) {
+        const modal = document.getElementById("prompt-modal");
+        const input = document.getElementById("prompt-input");
+        const optsWrap = document.getElementById("prompt-subject-options");
+        const tasksWrap = document.getElementById("prompt-tasks-wrap");
+        const tasksInput = document.getElementById("prompt-tasks-input");
+
+        document.getElementById("prompt-modal-title").textContent = title;
+        document.getElementById("prompt-label").textContent = label;
+        input.value = value;
+        input.placeholder = placeholder;
+        hideError("prompt-error-msg");
+
+        if (showSubjectOptions) {
+          optsWrap.style.display = "block";
+          const defaultRadio = modal.querySelector(
+            'input[name="subj-mode"][value="chapters"]'
+          );
+          if (defaultRadio) defaultRadio.checked = true;
+          tasksWrap.style.display = "flex";
+          tasksInput.value = defaultTasksText;
+        } else {
+          optsWrap.style.display = "none";
+        }
+
+        promptSubmitCallback = onSubmit;
+        modal.classList.add("open");
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 30);
+      }
+
+      function closePromptModal() {
+        document.getElementById("prompt-modal").classList.remove("open");
+        promptSubmitCallback = null;
+        hideError("prompt-error-msg");
+      }
+
+      function submitPromptModal() {
+        const modal = document.getElementById("prompt-modal");
+        const input = document.getElementById("prompt-input");
+        const value = input.value.trim();
+
+        if (!value) {
+          showError("prompt-error-msg", "Name cannot be empty.");
+          input.focus();
+          return;
+        }
+
+        const selectedMode = modal.querySelector('input[name="subj-mode"]:checked');
+        const mode = selectedMode ? selectedMode.value : "chapters";
+        const tasksText = document
+          .getElementById("prompt-tasks-input")
+          .value.trim();
+
+        const cb = promptSubmitCallback;
+        closePromptModal();
+        if (typeof cb === "function") {
+          cb({ value, mode, tasksText });
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2800);
+      }
+
+      function showError(id, msg) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("visible");
+      }
+
+      function hideError(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = "";
+        el.classList.remove("visible");
+      }
+
+      /* ---------------------------------------------------------
+         EXPORT / IMPORT JSON BACKUP (STEP 3)
+         --------------------------------------------------------- */
+      function computeOverallStats(dataObj) {
+        const loggedDays =
+          dataObj && dataObj.dailyLogs ? Object.keys(dataObj.dailyLogs).length : 0;
+        let totalChapters = 0;
+        let totalItems = 0;
+        let doneItems = 0;
+
+        if (dataObj && dataObj.exams) {
+          ["hsc", "mhtcet", "nsat"].forEach((key) => {
+            const exam = dataObj.exams[key];
+            if (!exam || !Array.isArray(exam.subjects)) return;
+            exam.subjects.forEach((subj) => {
+              if (!Array.isArray(subj.chapters)) return;
+              totalChapters += subj.chapters.length;
+              subj.chapters.forEach((ch) => {
+                if (subj.isSimpleChecklist) {
+                  totalItems++;
+                  if (ch.done) doneItems++;
+                } else if (Array.isArray(ch.items)) {
+                  ch.items.forEach((it) => {
+                    totalItems++;
+                    if (it.done) doneItems++;
+                  });
+                }
+              });
+            });
+          });
+        }
+
+        const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+        const blocksCount =
+          dataObj && Array.isArray(dataObj.timetableTemplate)
+            ? dataObj.timetableTemplate.length
+            : 0;
+        return { loggedDays, totalChapters, totalItems, doneItems, pct, blocksCount };
+      }
+
+      function renderBackupStats() {
+        const s = computeOverallStats(state);
+        const daysEl = document.getElementById("bk-stat-days");
+        const chEl = document.getElementById("bk-stat-chapters");
+        const doneEl = document.getElementById("bk-stat-done");
+        if (daysEl) daysEl.textContent = String(s.loggedDays);
+        if (chEl) chEl.textContent = String(s.totalChapters);
+        if (doneEl) doneEl.textContent = s.pct + "%";
+      }
+
+      function resetImportUI() {
+        pendingImportState = null;
+        hideError("import-error-msg");
+        const preview = document.getElementById("import-preview-box");
+        const confirmRow = document.getElementById("import-confirm-row");
+        const fileInput = document.getElementById("import-file-input");
+        if (preview) {
+          preview.classList.remove("visible");
+          preview.innerHTML = "";
+        }
+        if (confirmRow) confirmRow.style.display = "none";
+        if (fileInput) fileInput.value = "";
+      }
+
+      function openBackupModal() {
+        renderBackupStats();
+        resetImportUI();
+        const pasteWrap = document.getElementById("json-paste-wrap");
+        const pasteInput = document.getElementById("json-paste-input");
+        if (pasteWrap) pasteWrap.classList.remove("visible");
+        if (pasteInput) pasteInput.value = "";
+        document.getElementById("backup-modal").classList.add("open");
+      }
+
+      function closeBackupModal() {
+        document.getElementById("backup-modal").classList.remove("open");
+        resetImportUI();
+      }
+
+      function buildExportPayload() {
+        return {
+          app: "HSC Study Tracker",
+          version: state.version || 2,
+          exportedAt: new Date().toISOString(),
+          timetableTemplate: deepClone(state.timetableTemplate),
+          dailyLogs: deepClone(state.dailyLogs),
+          exams: deepClone(state.exams)
+        };
+      }
+
+      function exportBackupFile() {
+        try {
+          const payload = buildExportPayload();
+          const jsonStr = JSON.stringify(payload, null, 2);
+          const blob = new Blob([jsonStr], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          const dateTag = formatDateKey(new Date());
+          a.href = url;
+          a.download = "hsc-study-tracker-backup-" + dateTag + ".json";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Backup downloaded (" + a.download + ")");
+        } catch (err) {
+          console.error("Export failed:", err);
+          showToast("Download blocked — try Copy JSON Text instead.");
+        }
+      }
+
+      function copyBackupJSON() {
+        try {
+          const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
+          const ta = document.createElement("textarea");
+          ta.value = jsonStr;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, jsonStr.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast("Backup JSON copied to clipboard!");
+          } else {
+            showToast("Could not copy automatically — try Download Backup.");
+          }
+        } catch (err) {
+          console.error("Copy failed:", err);
+          showToast("Could not copy JSON.");
+        }
+      }
+
+      function validateBackupObject(parsed) {
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return { ok: false, error: "File does not contain a valid JSON object." };
+        }
+        if (
+          !Array.isArray(parsed.timetableTemplate) ||
+          parsed.timetableTemplate.length === 0
+        ) {
+          return {
+            ok: false,
+            error: "Backup is missing a valid timetableTemplate array."
+          };
+        }
+        if (!parsed.dailyLogs || typeof parsed.dailyLogs !== "object" || Array.isArray(parsed.dailyLogs)) {
+          return {
+            ok: false,
+            error: "Backup is missing a valid dailyLogs object."
+          };
+        }
+        if (!parsed.exams || typeof parsed.exams !== "object") {
+          return { ok: false, error: "Backup is missing exam data." };
+        }
+
+        const fallbackExams = createDefaultExams();
+        const normalized = {
+          version: typeof parsed.version === "number" ? parsed.version : 2,
+          timetableTemplate: parsed.timetableTemplate.map((blk, i) => ({
+            id: String(blk.id || generateId("blk_" + i)),
+            start: String(blk.start || "17:00"),
+            end: String(blk.end || "18:00"),
+            label: String(blk.label || "Block " + (i + 1)),
+            isStudy: Boolean(blk.isStudy)
+          })),
+          dailyLogs: deepClone(parsed.dailyLogs),
+          exams: {
+            hsc: parsed.exams.hsc || fallbackExams.hsc,
+            mhtcet: parsed.exams.mhtcet || fallbackExams.mhtcet,
+            nsat: parsed.exams.nsat || fallbackExams.nsat
+          }
+        };
+
+        return { ok: true, data: normalized, exportedAt: parsed.exportedAt || null };
+      }
+
+      function inspectBackupText(rawText, sourceLabel) {
+        resetImportUI();
+        try {
+          const parsed = JSON.parse(rawText);
+          const check = validateBackupObject(parsed);
+          if (!check.ok) {
+            showError("import-error-msg", check.error);
+            return;
+          }
+
+          pendingImportState = check.data;
+          const st = computeOverallStats(pendingImportState);
+          const exportedLabel = check.exportedAt
+            ? new Date(check.exportedAt).toLocaleString("en-IN")
+            : "Unknown timestamp";
+
+          const preview = document.getElementById("import-preview-box");
+          const confirmRow = document.getElementById("import-confirm-row");
+          if (preview) {
+            preview.innerHTML = `
+              <div><strong>Valid backup ready (${escapeHTML(sourceLabel)})</strong></div>
+              <div style="margin-top: 4px; color: var(--text-muted);">
+                ${st.loggedDays} study day(s) • ${st.blocksCount} timetable blocks •
+                ${st.totalChapters} chapters/topics (${st.pct}% done)
+              </div>
+              <div style="margin-top: 2px; font-size: 0.74rem; color: var(--text-muted);">
+                Exported: ${escapeHTML(exportedLabel)}
+              </div>
+            `;
+            preview.classList.add("visible");
+          }
+          if (confirmRow) confirmRow.style.display = "flex";
+        } catch (err) {
+          showError(
+            "import-error-msg",
+            "Invalid JSON syntax. Please choose a genuine backup file exported by this app."
+          );
+        }
+      }
+
+      function handleBackupFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          inspectBackupText(String(ev.target.result || ""), file.name);
+        };
+        reader.onerror = () => {
+          showError("import-error-msg", "Could not read the selected file.");
+        };
+        reader.readAsText(file);
+      }
+
+      function applyPendingImport() {
+        if (!pendingImportState) return;
+        state = deepClone(pendingImportState);
+        saveState();
+        ensureTodayLog();
+        collapseAllSubjectsInitially();
+        loadDraftFromTemplate();
+        renderHome();
+        renderChapterTracker();
+        closeBackupModal();
+        showToast("Backup restored successfully!");
+      }
+
+      function bindBackupEvents() {
+        const openBtn = document.getElementById("open-backup-btn");
+        const closeBtn = document.getElementById("backup-close-btn");
+        const modal = document.getElementById("backup-modal");
+        const exportBtn = document.getElementById("export-json-btn");
+        const copyBtn = document.getElementById("copy-json-btn");
+        const fileInput = document.getElementById("import-file-input");
+        const dropzone = document.getElementById("import-dropzone");
+        const togglePasteBtn = document.getElementById("toggle-paste-json-btn");
+        const pasteWrap = document.getElementById("json-paste-wrap");
+        const pasteInput = document.getElementById("json-paste-input");
+        const validatePasteBtn = document.getElementById("validate-paste-btn");
+        const cancelImportBtn = document.getElementById("cancel-import-btn");
+        const applyImportBtn = document.getElementById("apply-import-btn");
+
+        if (openBtn) openBtn.addEventListener("click", openBackupModal);
+        if (closeBtn) closeBtn.addEventListener("click", closeBackupModal);
+        if (modal) {
+          modal.addEventListener("click", (e) => {
+            if (e.target === modal) closeBackupModal();
+          });
+        }
+
+        if (exportBtn) exportBtn.addEventListener("click", exportBackupFile);
+        if (copyBtn) copyBtn.addEventListener("click", copyBackupJSON);
+
+        if (dropzone && fileInput) {
+          dropzone.addEventListener("click", () => fileInput.click());
+          dropzone.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fileInput.click();
+            }
+          });
+          dropzone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+          });
+          dropzone.addEventListener("dragleave", () => {
+            dropzone.classList.remove("dragover");
+          });
+          dropzone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) handleBackupFile(file);
+          });
+          fileInput.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) handleBackupFile(file);
+          });
+        }
+
+        if (togglePasteBtn && pasteWrap) {
+          togglePasteBtn.addEventListener("click", () => {
+            pasteWrap.classList.toggle("visible");
+          });
+        }
+
+        if (validatePasteBtn && pasteInput) {
+          validatePasteBtn.addEventListener("click", () => {
+            const text = pasteInput.value.trim();
+            if (!text) {
+              showError("import-error-msg", "Paste your exported JSON text first.");
+              return;
+            }
+            inspectBackupText(text, "Pasted JSON");
+          });
+        }
+
+        if (cancelImportBtn) cancelImportBtn.addEventListener("click", resetImportUI);
+        if (applyImportBtn) applyImportBtn.addEventListener("click", applyPendingImport);
+      }
+
+      /* ---------------------------------------------------------
+         INITIALIZATION
+         --------------------------------------------------------- */
+      function init() {
+        loadState();
+        ensureTodayLog();
+        collapseAllSubjectsInitially();
+
+        // Top navigation buttons
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            switchPage(btn.getAttribute("data-page"));
+          });
+        });
+
+        // Shortcut button on Home -> Edit Timetable
+        const goEditBtn = document.getElementById("go-edit-tt-btn");
+        if (goEditBtn) {
+          goEditBtn.addEventListener("click", () => switchPage("timetable"));
+        }
+
+        // Confirm modal actions
+        document
+          .getElementById("modal-cancel-btn")
+          .addEventListener("click", closeConfirmModal);
+        document
+          .getElementById("modal-confirm-btn")
+          .addEventListener("click", () => {
+            if (typeof modalConfirmCallback === "function") {
+              modalConfirmCallback();
+            }
+            closeConfirmModal();
+          });
+        document
+          .getElementById("confirm-modal")
+          .addEventListener("click", (e) => {
+            if (e.target.id === "confirm-modal") closeConfirmModal();
+          });
+
+        // Prompt modal actions
+        document
+          .getElementById("prompt-cancel-btn")
+          .addEventListener("click", closePromptModal);
+        document
+          .getElementById("prompt-save-btn")
+          .addEventListener("click", submitPromptModal);
+        document
+          .getElementById("prompt-input")
+          .addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submitPromptModal();
+            if (e.key === "Escape") closePromptModal();
+          });
+        document
+          .getElementById("prompt-modal")
+          .addEventListener("click", (e) => {
+            if (e.target.id === "prompt-modal") closePromptModal();
+          });
+        document.querySelectorAll('input[name="subj-mode"]').forEach((radio) => {
+          radio.addEventListener("change", (e) => {
+            const tasksWrap = document.getElementById("prompt-tasks-wrap");
+            tasksWrap.style.display =
+              e.target.value === "chapters" ? "flex" : "none";
+          });
+        });
+
+        // Exam filter tabs on Chapter Tracker
+        document.querySelectorAll("[data-exam-filter]").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            activeExamFilter = tab.getAttribute("data-exam-filter");
+            document.querySelectorAll("[data-exam-filter]").forEach((t) => {
+              t.classList.toggle("active", t === tab);
+            });
+            renderChapterTracker();
+          });
+        });
+
+        // Expand All / Collapse All button on Chapter Tracker
+        const toggleAllBtn = document.getElementById("toggle-all-subjects-btn");
+        if (toggleAllBtn) {
+          toggleAllBtn.addEventListener("click", () => {
+            const visibleExams =
+              activeExamFilter === "all"
+                ? ["hsc", "mhtcet", "nsat"]
+                : [activeExamFilter];
+            const ids = getVisibleSubjectIds(visibleExams);
+            const anyExpanded = ids.some((id) => !collapsedSubjects.has(id));
+            if (anyExpanded) {
+              ids.forEach((id) => collapsedSubjects.add(id));
+            } else {
+              ids.forEach((id) => collapsedSubjects.delete(id));
+            }
+            renderChapterTracker();
+          });
+        }
+
+        bindChapterTrackerEvents();
+        bindEditTimetableEvents();
+        bindBackupEvents();
+
+        // Initial render & periodic refresh every 30s (handles 5 PM rollover too)
+        renderHome();
+        setInterval(() => {
+          const currentKey = getStudyDayKey(new Date());
+          if (currentKey !== activeStudyDayKey) {
+            renderHome();
+          } else {
+            renderClockAndStudyDay();
+            renderTodayTimetable();
+          }
+        }, 30000);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "HSC Study Tracker — PCM + CS + English",
+  "short_name": "HSC Tracker",
+  "description": "Maharashtra HSC, MHT-CET & Coding NSAT Study Tracker",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08162f",
+  "theme_color": "#08162f",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
